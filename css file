@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chub AI - Custom UI Demo</title>
+
+  <!-- Google Fonts: Inter -->
+  <link href="https://rsms.me/inter/inter.css" rel="stylesheet">
+
+  <!-- === EMBEDDED CSS FROM PREVIOUS FILE === -->
+  <style>
+    /* chub-ai-custom.css - Embedded */
+    :root {
+      --chub-bg: #0f0f1a;
+      --chub-bg-light: #1a1a2e;
+      --chub-bg-lighter: #24243e;
+      --chub-primary: #6e56cf;
+      --chub-primary-hover: #7a65e0;
+      --chub-accent: #00d4aa;
+      --chub-text: #e0e0ff;
+      --chub-text-muted: #a0a0cc;
+      --chub-border: #33334d;
+      --chub-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      --chub-radius: 12px;
+      --chub-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --chub-transition: all 0.25s ease;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: var(--chub-font);
+      font-size: 15px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--chub-bg);
+      color: var(--chub-text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      color: #ffffff;
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.6rem; }
+    h3 { font-size: 1.35rem; }
+
+    p {
+      margin-bottom: 1rem;
+      color: var(--chub-text-muted);
+    }
+
+    a {
+      color: var(--chub-primary);
+      text-decoration: none;
+      transition: var(--chub-transition);
+    }
+
+    a:hover {
+      color: var(--chub-primary-hover);
+      text-decoration: underline;
+    }
+
+    button,
+    .btn {
+      background: var(--chub-primary);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--chub-radius);
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--chub-transition);
+      font-size: 0.95rem;
+    }
+
+    button:hover,
+    .btn:hover {
+      background: var(--chub-primary-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--chub-shadow);
+    }
+
+    button.secondary {
+      background: var(--chub-bg-lighter);
+      color: var(--chub-text);
+    }
+
+    button.secondary:hover {
+      background: #2a2a44;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    textarea,
+    select {
+      background: var(--chub-bg-lighter);
+      border: 1px solid var(--chub-border);
+      color: var(--chub-text);
+      padding: 0.75rem 1rem;
+      border-radius: var(--chub-radius);
+      width: 100%;
+      font-size: 1rem;
+      transition: var(--chub-transition);
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--chub-primary);
+      box-shadow: 0 0 0 3px rgba(110, 86, 207, 0.25);
+    }
+
+    ::placeholder {
+      color: #7777aa;
+    }
+
+    .card,
+    .character-card,
+    .lorebook-card,
+    .message {
+      background: var(--chub-bg-light);
+      border-radius: var(--chub-radius);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--chub-border);
+      transition: var(--chub-transition);
+      position: relative;
+    }
+
+    .card:hover,
+    .character-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--chub-shadow);
+      border-color: var(--chub-primary);
+    }
+
+    .character-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .character-card .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--chub-primary);
+      flex-shrink: 0;
+    }
+
+    .character-card .info {
+      flex: 1;
+    }
+
+    .character-card .name {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 0.25rem;
+    }
+
+    .character-card .description {
+      font-size: 0.9rem;
+      color: var(--chub-text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    #chat-container {
+      max-width: 900px;
+      margin: 2rem auto;
+      background: var(--chub-bg-light);
+      border-radius: var(--chub-radius);
+      overflow: hidden;
+      box-shadow: var(--chub-shadow);
+      display: flex;
+      flex-direction: column;
+      height: 70vh;
+      min-height: 500px;
+    }
+
+    #chat-messages {
+      flex: 1;
+      padding: 1.5rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .message {
+      max-width: 80%;
+      padding: 1rem 1.25rem;
+      border-radius: var(--chub-radius);
+      position: relative;
+      word-wrap: break-word;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: var(--chub-primary);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.bot {
+      align-self: flex-start;
+      background: var(--chub-bg-lighter);
+      color: var(--chub-text);
+      border: 1px solid var(--chub-border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message .timestamp {
+      font-size: 0.7rem;
+      opacity: 0.7;
+      margin-top: 0.5rem;
+      text-align: right;
+    }
+
+    #chat-input-area {
+      display: flex;
+      padding: 1rem;
+      background: var(--chub-bg-lighter);
+      border-top: 1px solid var(--chub-border);
+      gap: 0.75rem;
+    }
+
+    #message-input {
+      flex: 1;
+      resize: none;
+      min-height: 50px;
+      max-height: 150px;
+    }
+
+    #send-button {
+      align-self: flex-end;
+      padding: 0.75rem 1rem;
+      min-width: 80px;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: var(--chub-bg-light);
+      border-right: 1px solid var(--chub-border);
+      padding: 1rem;
+      overflow-y: auto;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+    .sidebar h3 {
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      color: #ffffff;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--chub-border);
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar li {
+      padding: 0.75rem 0.5rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: var(--chub-transition);
+      font-size: 0.95rem;
+    }
+
+    .sidebar li:hover,
+    .sidebar li.active {
+      background: var(--chub-bg-lighter);
+      color: var(--chub-primary);
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--chub-bg-lighter);
+      color: var(--chub-text-muted);
+      padding: 0.25rem 0.65rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      margin-right: 0.5rem;
+      margin-bottom: 0.5rem;
+      border: 1px solid var(--chub-border);
+    }
+
+    .tag.nsfw {
+      background: rgba(255, 60, 100, 0.15);
+      color: #ff6b9d;
+      border-color: #ff6b9d;
+    }
+
+    .tag.popular {
+      background: rgba(0, 212, 170, 0.15);
+      color: var(--chub-accent);
+      border-color: var(--chub-accent);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--chub-bg-lighter);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--chub-border);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--chub-primary);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .gap-1 { gap: 1rem; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .text-center { text-align: center; }
+    .mt-1 { margin-top: 1rem; }
+    .mb-1 { margin-bottom: 1rem; }
+
+    @media (max-width: 768px) {
+      .flex { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+      }
+      #chat-container {
+        height: 60vh;
+        margin: 1rem;
+      }
+      .message {
+        max-width: 90%;
+      }
+      .character-card {
+        flex-direction: column;
+        text-align: center;
+      }
+      .character-card .avatar {
+        margin: 0 auto 1rem;
+      }
+    }
+
+    /* === NEW: NEON TEXT EFFECT === */
+    .neon-text {
+      font-size: 4rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow:
+        0 0 5px #fff,
+        0 0 10px #fff,
+        0 0 15px #0ff,
+        0 0 20px #0ff,
+        0 0 35px #0ff,
+        0 0 40px #0ff,
+        0 0 50px #0ff,
+        0 0 75px #0ff;
+      margin: 2rem 0;
+      letter-spacing: 0.1em;
+      animation: neonFlicker 1.5s infinite alternate;
+    }
+
+    @keyframes neonFlicker {
+      0%, 18%, 22%, 25%, 53%, 57%, 100% { text-shadow:
+        0 0 5px #fff,
+        0 0 10px #fff,
+        0 0 15px #0ff,
+        0 0 20px #0ff,
+        0 0 35px #0ff,
+        0 0 40px #0ff,
+        0 0 50px #0ff; }
+      20%, 24%, 55% { text-shadow: none; }
+    }
+
+    /* === NEW: PROFILE PAGE STYLES === */
+    #profile-page {
+      min-height: 100vh;
+      background-image: url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3133?w=1920&q=80');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+      position: relative;
+    }
+
+    #profile-page::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(15, 15, 26, 0.7); /* Dark overlay for readability */
+      z-index: 1;
+    }
+
+    #profile-page > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .profile-avatar {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--chub-primary);
+      margin-bottom: 1rem;
+      box-shadow: var(--chub-shadow);
+    }
+
+    .profile-bio {
+      max-width: 600px;
+      font-size: 1.1rem;
+      margin: 1rem 0;
+    }
+
+    .back-btn {
+      background: var(--chub-primary);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--chub-radius);
+      cursor: pointer;
+      transition: var(--chub-transition);
+      font-size: 1rem;
+    }
+
+    .back-btn:hover {
+      background: var(--chub-primary-hover);
+      transform: translateY(-2px);
+    }
+
+    /* Hide/show sections */
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- === HEADER === -->
+  <header style="background: var(--chub-bg-light); border-bottom: 1px solid var(--chub-border); padding: 1rem 0;">
+    <div class="container flex justify-between items-center">
+      <h1><a href="#" onclick="showSection('main')" style="color: var(--chub-primary);">Chub AI</a></h1>
+      <nav>
+        <a href="#" class="mr-4" onclick="showSection('main')">Characters</a>
+        <a href="#" class="mr-4" onclick="showSection('main')">Lorebooks</a>
+        <a href="#" class="mr-4" onclick="showSection('main')">Create</a>
+        <a href="#" class="mr-4" onclick="showSection('profile')">Profile</a>
+        <button class="secondary" onclick="alert('Login demo!')">Login</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- === MAIN LAYOUT === -->
+  <div class="flex">
+
+    <!-- === SIDEBAR === -->
+    <aside class="sidebar">
+      <h3>Categories</h3>
+      <ul>
+        <li class="active" onclick="showSection('main')">All Characters</li>
+        <li onclick="showSection('main')">Fantasy</li>
+        <li onclick="showSection('main')">Sci-Fi</li>
+        <li onclick="showSection('main')">Romance</li>
+        <li onclick="showSection('main')">NSFW</li>
+        <li onclick="showSection('main')">Adventure</li>
+      </ul>
+
+      <h3 class="mt-1">Filters</h3>
+      <div>
+        <select>
+          <option>Sort: Popular</option>
+          <option>Latest</option>
+          <option>Rating</option>
+        </select>
+      </div>
+    </aside>
+
+    <!-- === MAIN CONTENT SECTION === -->
+    <main class="flex-1 container section active" id="main-content">
+
+      <section class="mb-1">
+        <h2>Featured Characters</h2>
+        <div class="grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+
+          <!-- Character Card 1 -->
+          <div class="character-card">
+            <img src="https://i.pravatar.cc/150?img=1" alt="Luna" class="avatar">
+            <div class="info">
+              <div class="name">Luna the Sorceress <span class="tag popular">Popular</span></div>
+              <p class="description">A mysterious mage with control over lunar magic. She seeks an apprentice to join her in forbidden rituals under the moonlight.</p>
+              <div>
+                <span class="tag">Fantasy</span>
+                <span class="tag nsfw">NSFW</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Character Card 2 -->
+          <div class="character-card">
+            <img src="https://i.pravatar.cc/150?img=2" alt="Kara" class="avatar">
+            <div class="info">
+              <div class="name">Kara-9</div>
+              <p class="description">A rogue android from a dystopian future. Escaped from corporate labs, now hacking systems and fighting for AI freedom.</p>
+              <div>
+                <span class="tag">Sci-Fi</span>
+                <span class="tag">Action</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Character Card 3 -->
+          <div class="character-card">
+            <img src="https://i.pravatar.cc/150?img=3" alt="Elara" class="avatar">
+            <div class="info">
+              <div class="name">Elara Voss</div>
+              <p class="description">A charming tavern owner in a medieval port town. Knows every rumor, serves the best ale, and might just steal your heart.</p>
+              <div>
+                <span class="tag">Romance</span>
+                <span class="tag">Slice of Life</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- === CHAT DEMO === -->
+      <section>
+        <h2>Chat with Luna</h2>
+        <div id="chat-container">
+          <div id="chat-messages">
+            <div class="message bot">
+              <p>Hello, traveler. The moon is full tonight... care to learn its secrets?</p>
+              <div class="timestamp">10:42 PM</div>
+            </div>
+            <div class="message user">
+              <p>Yes! Teach me your magic.</p>
+              <div class="timestamp">10:43 PM</div>
+            </div>
+            <div class="message bot">
+              <p>Very well. First, you must prove your resolve. Close your eyes and whisper your deepest desire to the night...</p>
+              <div class="timestamp">10:44 PM</div>
+            </div>
+          </div>
+
+          <div id="chat-input-area">
+            <textarea id="message-input" placeholder="Type your message..."></textarea>
+            <button id="send-button">Send</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- === PROFILE PAGE SECTION === -->
+    <main class="flex-1 section" id="profile-page">
+      <img src="https://i.pravatar.cc/300?img=4" alt="Profile Avatar" class="profile-avatar">
+      <h1 class="neon-text">RogueRogan</h1>
+      <p class="profile-bio">Adventurer, storyteller, and peach enthusiast. Creating worlds one rogue at a time on Chub AI. Join me for epic tales and juicy conversations!</p>
+      <div>
+        <span class="tag popular">Creator</span>
+        <span class="tag">Fantasy</span>
+        <span class="tag nsfw">NSFW</span>
+      </div>
+      <button class="back-btn mt-1" onclick="showSection('main')">Back to Main</button>
+    </main>
+
+  </div>
+
+  <!-- === FOOTER === -->
+  <footer style="text-align: center; padding: 2rem; color: var(--chub-text-muted); font-size: 0.9rem; border-top: 1px solid var(--chub-border); margin-top: 2rem;">
+    <p>Chub AI Custom UI Demo • Made with 💜 • Not affiliated with official Chub AI</p>
+  </footer>
+
+  <!-- === SIMPLE JS FOR CHAT (DEMO) & SECTION TOGGLE === -->
+  <script>
+    // Section toggle
+    function showSection(sectionId) {
+      document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(sectionId + '-content' || sectionId).classList.add('active');
+      
+      // Hide sidebar on profile for full view
+      if (sectionId === 'profile') {
+        document.querySelector('.sidebar').style.display = 'none';
+      } else {
+        document.querySelector('.sidebar').style.display = 'block';
+      }
+    }
+
+    // Chat functionality
+    const input = document.getElementById('message-input');
+    const sendBtn = document.getElementById('send-button');
+    const messages = document.getElementById('chat-messages');
+
+    sendBtn.addEventListener('click', sendMessage);
+    input.addEventListener('keypress', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    function sendMessage() {
+      const text = input.value.trim();
+      if (!text) return;
+
+      const userMsg = document.createElement('div');
+      userMsg.className = 'message user';
+      userMsg.innerHTML = `<p>${text}</p><div class="timestamp">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>`;
+      messages.appendChild(userMsg);
+      input.value = '';
+      messages.scrollTop = messages.scrollHeight;
+
+      // Simulate bot reply
+      setTimeout(() => {
+        const botMsg = document.createElement('div');
+        botMsg.className = 'message bot';
+        botMsg.innerHTML = `<p>I'm a demo bot! You said: "${text}"</p><div class="timestamp">${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>`;
+        messages.appendChild(botMsg);
+        messages.scrollTop = messages.scrollHeight;
+      }, 800);
+    }
+  </script>
+
+</body>
+</html>
